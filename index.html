@@ -169,10 +169,10 @@ input::placeholder,textarea::placeholder{
 /* v1.16 welcome modal */
 .welcome-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(25,39,33,.58);backdrop-filter:blur(5px)}
 .welcome-overlay.open{display:flex}
-.welcome-dialog{width:min(630px,92vw);max-height:82vh;overflow:auto;background:#fbf9f3;border:1px solid #e8e1d3;border-radius:22px;box-shadow:0 24px 72px rgba(17,35,26,.30);padding:clamp(15px,2vw,21px);color:#243c36}
+.welcome-dialog{width:min(504px,92vw);max-height:65.6vh;overflow:auto;background:#fbf9f3;border:1px solid #e8e1d3;border-radius:22px;box-shadow:0 24px 72px rgba(17,35,26,.30);padding:clamp(15px,2vw,21px);color:#243c36}
 .welcome-brand{text-align:center;margin-bottom:9px}
-.welcome-brand h2{margin:0;color:#385246;font-size:clamp(29px,3.2vw,36px);font-weight:900;letter-spacing:.015em;line-height:1.18}
-.welcome-brand .welcome-subtitle{margin-top:4px;font-size:clamp(19px,2.35vw,25px);font-weight:900;color:#5f7465;line-height:1.25}
+.welcome-brand h2{margin:0;color:#385246;font-size:clamp(23.2px,2.56vw,28.8px);font-weight:900;letter-spacing:.015em;line-height:1.18}
+.welcome-brand .welcome-subtitle{margin-top:4px;font-size:clamp(15.2px,1.88vw,20px);font-weight:900;color:#5f7465;line-height:1.25}
 .welcome-brand .welcome-tagline{margin:6px 0 0;color:#000000;font-size:14px;line-height:1.5}
 .welcome-panel{background:#fff;border:1px solid #ece7dc;border-radius:14px;padding:10px 13px;margin-top:7px}
 .welcome-panel p{margin:4px 0 0;font-size:11.5px;line-height:1.6;color:#34463d}
@@ -189,7 +189,7 @@ input::placeholder,textarea::placeholder{
 .welcome-credit{text-align:center;margin-top:7px;color:#89948b;font-size:9px}
 @media(max-width:560px){
  .welcome-overlay{padding:10px}
- .welcome-dialog{width:min(540px,96vw);max-height:90vh;padding:13px 12px;border-radius:18px}
+ .welcome-dialog{width:min(432px,96vw);max-height:72vh;padding:13px 12px;border-radius:18px}
  .welcome-panel{padding:9px 10px;margin-top:6px}
  .welcome-bullets{gap:7px 14px;padding-left:18px}
  .welcome-bullets li{font-size:11px}
@@ -197,12 +197,19 @@ input::placeholder,textarea::placeholder{
  .welcome-enter{width:100%}
 }
 
+
+/* v1.16 non-official site notice */
+.brand-title-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.nonofficial-tag{display:inline-flex;align-items:center;border:1px solid #9aa99f;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;letter-spacing:.04em;color:#5f7465;background:#f1f4f0;white-space:nowrap;vertical-align:middle}
+.welcome-official-note{margin:5px 0 0;color:#B45309;font-size:11px;line-height:1.5;font-weight:800}
+@media(max-width:620px){.nonofficial-tag{font-size:8px;padding:2px 6px}}
+
 </style>
 </head>
 <body>
 <div class="shell" id="app">
   <header class="topbar">
-    <div class="brand"><div class="brandmark">時</div><div><div class="brand-title">臺中人事時序島</div><div class="brand-sub">HR TIME ISLAND · PEOPLE & RHYTHM</div></div></div>
+    <div class="brand"><div class="brandmark">時</div><div><div class="brand-title-line"><div class="brand-title">臺中人事時序島</div><span class="nonofficial-tag">非官方</span></div><div class="brand-sub">HR TIME ISLAND · PEOPLE & RHYTHM</div></div></div>
     <div class="top-actions"><div class="live-chip"><span class="live-dot"></span>年度行事曆資訊站</div><div class="date-chip" id="today"></div><button class="outline-btn" id="guideBtn">操作導覽　?</button></div>
   </header>
   <section class="hero">
@@ -241,6 +248,7 @@ input::placeholder,textarea::placeholder{
       <h2 id="welcomeTitle">🏝️ 臺中人事時序島</h2>
       <div class="welcome-subtitle">機關學校人事業務填報導航</div>
       <p class="welcome-tagline">掌握業務時程，快速查找應辦事項</p>
+      <p class="welcome-official-note">本網站依官方資料整理，並非臺中市政府人事處官方網站。</p>
     </header>
     <div class="welcome-panel">
       <h3>歡迎登島！</h3>
