@@ -204,6 +204,98 @@ input::placeholder,textarea::placeholder{
 .welcome-official-note{margin:5px 0 0;color:#B45309;font-size:11px;line-height:1.5;font-weight:800}
 @media(max-width:620px){.nonofficial-tag{font-size:8px;padding:2px 6px}}
 
+
+/* v1.16 inline task detail expansion */
+.task-entry{display:block}
+.task-entry .task-item{margin:2px 0}
+.inline-detail{margin:0 4px 10px;padding:14px 15px;animation:detailReveal .2s ease-out}
+@keyframes detailReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.task-item[aria-expanded="true"]{border-bottom-left-radius:9px;border-bottom-right-radius:9px}
+@media(max-width:620px){.inline-detail{margin:0 2px 9px;padding:12px}}
+
+/* v1.16 visual distinction: task labels vs expanded detail cards */
+.task-badge{
+  background:#e8eee4 !important;
+  color:#315b49 !important;
+  border:1px solid #cbd9c8;
+}
+.task-badge.common{background:#f4e8d4 !important;color:#80552f !important;border-color:#e6d2b3}
+.task-badge.monthly{background:#e2edf5 !important;color:#315d7a !important;border-color:#c5d9e8}
+.task-badge.adhoc{background:#f2e2e9 !important;color:#874c65 !important;border-color:#e4c5d2}
+.inline-detail{
+  background:linear-gradient(145deg,#e7f0e6 0%,#dce9dc 100%) !important;
+  border:2px solid #9db99f !important;
+  box-shadow:0 5px 16px rgba(49,91,73,.10), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.inline-detail .detail-cell{
+  background:#fffefa !important;
+  border-color:#cbdacb !important;
+}
+.inline-detail .detail-top .task-badge{
+  box-shadow:0 1px 3px rgba(0,0,0,.05);
+}
+
+
+/* v1.16.1 layout and color refinement */
+.side-card{
+  min-height:0 !important;
+  height:auto !important;
+  align-self:start;
+}
+.task-list{
+  max-height:none !important;
+  min-height:0 !important;
+  overflow:visible !important;
+  flex:0 0 auto !important;
+  padding-bottom:14px;
+}
+/* Selected task: echo the detail card's sage-green family */
+.task-item.selected{
+  background:#e7f0e6 !important;
+  border:1px solid #a9c3a8 !important;
+  box-shadow:inset 4px 0 0 #6f9877;
+}
+.task-item.selected .task-badge{
+  background:#d4e5d3 !important;
+  color:#315b49 !important;
+  border-color:#a9c6aa !important;
+}
+/* Category chips retain their own hue when not selected */
+.task-item:not(.selected) .task-badge.common{
+  background:#f6e8d2 !important;color:#80552f !important;border-color:#e6cfaa !important;
+}
+.task-item:not(.selected) .task-badge.monthly{
+  background:#dfebf5 !important;color:#315d7a !important;border-color:#bdd2e4 !important;
+}
+.task-item:not(.selected) .task-badge.adhoc{
+  background:#f3e1e8 !important;color:#874c65 !important;border-color:#dfbdca !important;
+}
+/* Detail cards use a distinct, cool lavender-blue family from category chips */
+.inline-detail{
+  background:linear-gradient(145deg,#e9edf7 0%,#dfe6f3 100%) !important;
+  border:2px solid #aab8d2 !important;
+  box-shadow:0 5px 16px rgba(55,76,117,.12),inset 0 1px 0 rgba(255,255,255,.8) !important;
+  margin:0 4px 12px !important;
+  overflow:visible !important;
+}
+.inline-detail .detail-cell{
+  background:#fffefa !important;
+  border-color:#cbd4e5 !important;
+}
+.inline-detail .detail-top .task-badge{
+  background:#d8e2f1 !important;
+  color:#385879 !important;
+  border-color:#b4c6df !important;
+}
+@media(max-width:1000px){
+  .side-card{min-height:0 !important;height:auto !important}
+  .task-list{max-height:none !important;overflow:visible !important}
+}
+@media(max-width:620px){
+  .side-card{min-height:0 !important}
+  .inline-detail{margin:0 2px 10px !important;padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -328,17 +420,31 @@ function renderList(){
     const group=GROUPS.find(g=>g.id===t.group);
     const badge=t.bucket==='common'?'每月共同':t.bucket==='monthly'?'每月個別':'不定時';
     const flag=t.flag?`<span class="priority">${esc(t.flag)}</span>`:'';
-    return `<button class="task-item ${state.selectedTask===t.id?'selected':''}" data-task="${t.id}"><div class="task-row"><span class="task-badge ${t.bucket}">${badge}</span><span class="task-name">${esc(t.name)}</span>${flag}</div><div class="task-deadline">${esc(t.deadline)}　·　${esc(group.name)}</div></button>`;
+    return `<div class="task-entry" data-task-entry="${t.id}"><button class="task-item ${state.selectedTask===t.id?'selected':''}" data-task="${t.id}" aria-expanded="${state.selectedTask===t.id?'true':'false'}"><div class="task-row"><span class="task-badge ${t.bucket}">${badge}</span><span class="task-name">${esc(t.name)}</span>${flag}</div><div class="task-deadline">${esc(t.deadline)}　·　${esc(group.name)}</div></button></div>`;
   }).join('');
-  host.querySelectorAll('[data-task]').forEach(b=>b.addEventListener('click',()=>{state.selectedTask=b.dataset.task;renderList();renderDetail(taskMap.get(state.selectedTask));}));
+  host.querySelectorAll('[data-task]').forEach(b=>b.addEventListener('click',()=>{
+     state.selectedTask=state.selectedTask===b.dataset.task?null:b.dataset.task;
+     renderList();
+     renderDetail(state.selectedTask?taskMap.get(state.selectedTask):null);
+   }));
 }
 function renderDetail(t){
-  const el=$('#detail');
-  if(!t){el.innerHTML='<div class="detail-top"><span class="task-badge">島嶼導覽</span><span class="section-kicker">QUICK VIEW</span></div><h3>選一項事項，展開辦理資訊</h3><p>可查看辦理期限、填報方式、承辦窗口及原始 PDF 頁碼。重要的事件時效也會特別標示。</p>';return;}
+  const bottom=$('#detail');
+  if(!t){
+    bottom.style.display='';
+    bottom.innerHTML='<div class="detail-top"><span class="task-badge">島嶼導覽</span><span class="section-kicker">QUICK VIEW</span></div><h3>選一項事項，展開辦理資訊</h3><p>可查看辦理期限、填報方式、承辦窗口及原始 PDF 頁碼。重要的事件時效也會特別標示。</p>';
+    return;
+  }
+  bottom.style.display='none';
+  const entry=$(`[data-task-entry="${t.id}"]`);
+  if(!entry)return;
   const group=GROUPS.find(g=>g.id===t.group);const type=bucketLabel(t.bucket);
   const months=t.months?.length?t.months.map(m=>MONTHS[m-1]).join('、'):'依事件啟動';
   const copy=`${t.name}\n分類：${type}\n主題：${group.name}\n辦理期程：${t.deadline}\n辦理內容：${t.detail}\n表件／系統：${t.method||'未載明'}\n承辦窗口：${t.owner||'未載明'}　分機：${t.ext||'未載明'}\n資料來源：使用者提供之人事業務電子行事曆 PDF 第 ${t.page} 頁`;
-  el.innerHTML=`<div class="detail-top"><span class="task-badge ${t.bucket}">${type}</span><span class="section-kicker">${esc(t.id)} · DETAIL</span></div><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p><div class="detail-grid"><div class="detail-cell"><small>辦理期程</small><b>${esc(t.deadline)}</b></div><div class="detail-cell"><small>適用月份</small><b>${esc(months)}</b></div><div class="detail-cell"><small>表件／系統</small><b>${esc(t.method||'依通知辦理')}</b></div><div class="detail-cell"><small>承辦窗口／分機</small><b>${esc(t.owner||'未載明')}　${esc(t.ext||'')}</b></div></div><div class="detail-foot"><span>來源：PDF 第 ${t.page} 頁　·　${esc(group.name)}</span><button class="copy-btn" id="copyTask">複製事項摘要</button></div>`;
+  const panel=document.createElement('div');
+  panel.className='detail inline-detail';
+  panel.innerHTML=`<div class="detail-top"><span class="task-badge ${t.bucket}">${type}</span><span class="section-kicker">${esc(t.id)} · DETAIL</span></div><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p><div class="detail-grid"><div class="detail-cell"><small>辦理期程</small><b>${esc(t.deadline)}</b></div><div class="detail-cell"><small>適用月份</small><b>${esc(months)}</b></div><div class="detail-cell"><small>表件／系統</small><b>${esc(t.method||'依通知辦理')}</b></div><div class="detail-cell"><small>承辦窗口／分機</small><b>${esc(t.owner||'未載明')}　${esc(t.ext||'')}</b></div></div><div class="detail-foot"><span>來源：PDF 第 ${t.page} 頁　·　${esc(group.name)}</span><button class="copy-btn" id="copyTask">複製事項摘要</button></div>`;
+  entry.appendChild(panel);
   $('#copyTask').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(copy);showToast('已複製事項摘要');}catch(e){showToast('瀏覽器未允許剪貼簿，請手動複製');}});
 }
 function renderAll(){renderTabs();renderMonths();renderLegend();renderList();const t=taskMap.get(state.selectedTask);renderDetail(t||null);}
